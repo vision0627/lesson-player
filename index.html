@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>레슨 반주기</title>
 <meta name="claude:search" content="A Korean app for music lessons: the teacher photographs a piano accompaniment, the photo becomes a playable score, and a sampled grand piano plays it while a line moves along the notes. Bars can be looped, the tempo typed, and the solo or either piano hand muted. Doubtful bars are marked and corrected beside the original photo. Includes three public-domain examples.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1c1a19">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d5d6d9">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600&display=swap" media="print" onload="this.media='all'">
 <style>
 @font-face{font-family:"Pretendard Variable";src:url(pretendard.woff2) format("woff2");font-weight:45 920;font-display:swap}
-:root{color-scheme:light;--bg:#1c1a19;--sur:#252220;--ink:#f4efe6;--mid:#b5ac9f;--soft:#ffffff12;--hair:#ffffff21;--ac:#d0b27c;--on:#1c1a19;--pac:#b01e2c;--warn:#e9c27a;--bad:#f0a79a}
-/* Lacquer and brass around white paper. The Claude viewer overrides color-scheme on :root when it is dark, so body sets its own. */
+:root{color-scheme:light;--bg:#d5d6d9;--sur:#f4f4f5;--ink:#222326;--mid:#54565b;--soft:#22232612;--hair:#2223262b;--ac:#2f3136;--on:#fff;--pac:#b01e2c;--loop:#dfe1e5;--edge:#4b4e55;--warn:#7d4c00;--bad:#a8271b}
+/* Quiet grey around white paper. --ac is the point colour: a charcoal for now, until the app has its name. The Claude viewer overrides color-scheme on :root when it is dark, so body sets its own. */
 html{background:var(--bg)!important}body{color-scheme:light only}
 main,#count{--bg:#fff;--ink:#17161a;--mid:#66636e;--soft:#f3f1ee;--hair:#17161a1f;--ac:var(--pac);--on:#fff;--warn:#8a5200}
 :is(h1,h2,#ti,#sp,#bl,.rw b){font-family:"Noto Serif KR","Nanum Myeongjo",AppleMyungjo,Batang,serif}
@@ -29,8 +29,8 @@ h1{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:0
 #by{color:var(--mid);font-size:13px;display:block;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lay{position:absolute;inset:0}
 .m{position:absolute;border-radius:0}
-.m.lp{background:#fae5b0;border-block:2px solid #b9851c;mix-blend-mode:multiply}.m.lp.a{border-left:5px solid #b9851c;border-radius:4px 0 0 4px}.m.lp.z{border-right:5px solid #b9851c;border-radius:0 4px 4px 0}.m.lp.a.z{border-radius:4px}
-@media(hover:hover){.m:hover{background:color-mix(in srgb,var(--ac) 5%,transparent)}.m.lp:hover{background:#f5d37c}.ic:hover{background:var(--soft)}}
+.m.lp{background:var(--loop);border-block:2px solid var(--edge);mix-blend-mode:multiply}.m.lp.a{border-left:5px solid var(--edge);border-radius:4px 0 0 4px}.m.lp.z{border-right:5px solid var(--edge);border-radius:0 4px 4px 0}.m.lp.a.z{border-radius:4px}
+@media(hover:hover){.m:hover{background:color-mix(in srgb,var(--ac) 5%,transparent)}.m.lp:hover{background:#d3d6db}.ic:hover{background:var(--soft)}}
 #bar{position:absolute;left:0;top:0;width:2px;margin-left:-1px;border-radius:2px;background:var(--ac);pointer-events:none;will-change:transform}
 #bar::before{content:"";position:absolute;right:100%;top:0;bottom:0;width:54px;background:linear-gradient(270deg,color-mix(in srgb,var(--ac) 20%,transparent),transparent);opacity:0;transition:opacity .3s}
 .go #bar::before{opacity:1}
@@ -58,8 +58,8 @@ h1{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:0
 #tl{display:flex;justify-content:flex-end;align-items:center;gap:4px}
 #tl .ic[aria-pressed=true]{color:var(--ac);background:color-mix(in srgb,var(--ac) 18%,transparent)}
 #sp{display:flex;align-items:center;gap:7px;height:44px;padding:0 4px 0 12px;font-weight:600;font-size:17px;white-space:nowrap}
-dialog{border:0;color:var(--ink);background:var(--sur);padding:0 26px 24px;overflow:auto;border-radius:14px;box-shadow:0 0 0 1px var(--hair),0 30px 80px #0008;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 32px)}dialog:focus{outline:0}
-dialog::backdrop{background:#0b0a0999}
+dialog{border:0;color:var(--ink);background:var(--sur);padding:0 26px 24px;overflow:auto;border-radius:14px;box-shadow:0 0 0 1px var(--hair),0 24px 70px #0004;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 32px)}dialog:focus{outline:0}
+dialog::backdrop{background:#1a1b1e73}
 dialog h2{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.2}
 .hd{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;margin:0 -26px 10px;padding:14px 12px 10px 26px;background:var(--sur)}.hd svg.i{width:20px;height:20px}
 #dlg{width:min(460px,calc(100vw - 24px))}
@@ -82,7 +82,7 @@ input[type=range]::-moz-range-thumb{border:0;width:16px;height:16px;border-radiu
 .sg [aria-pressed=true]{background:color-mix(in srgb,var(--ac) 18%,transparent);color:var(--ac);font-weight:600}
 .sw{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:48px;font-size:15px;font-weight:550;text-align:left}.sw i{flex:none;width:42px;height:24px;border-radius:12px;background:var(--hair);position:relative;transition:background .15s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--mid);transition:translate .15s,background .15s}.sw[aria-checked=true] i{background:var(--ac)}.sw[aria-checked=true] i::after{translate:18px;background:var(--on)}
 #foot{margin:10px 0 0;padding-top:12px;border-top:1px solid var(--hair);font-size:13px;color:var(--mid)}#foot summary{display:flex;justify-content:space-between;min-height:28px;align-items:center;cursor:pointer;list-style:none}#foot summary::-webkit-details-marker{display:none}#foot p{margin:6px 0 0;line-height:1.6}#foot a{color:inherit}
-#toast{position:absolute;z-index:3;left:50%;translate:-50%;background:#2c2927;color:#f4efe6;box-shadow:0 6px 24px #0005;border-radius:10px;padding:11px 18px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:calc(100% - 36px);text-align:center;text-wrap:balance}#toast.s{opacity:1}
+#toast{position:absolute;z-index:3;left:50%;translate:-50%;background:#2f3136;color:#fff;box-shadow:0 6px 24px #0005;border-radius:10px;padding:11px 18px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:calc(100% - 36px);text-align:center;text-wrap:balance}#toast.s{opacity:1}
 [hidden]{display:none!important}
 .go2{width:100%;min-height:52px;border-radius:10px;background:var(--ac);color:var(--on);font-weight:650;font-size:16px}.go2:disabled{opacity:.45;cursor:default}
 #chk{color:var(--warn)!important}
@@ -97,7 +97,7 @@ input[type=range]::-moz-range-thumb{border:0;width:16px;height:16px;border-radiu
 .say{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:16px;padding:6px 6px 6px 18px;margin:16px 0 0}.say span{flex:1;font-weight:650;font-size:17px;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}.say button{min-height:44px;padding:0 16px;border-radius:8px;background:var(--ac);color:var(--on);font-weight:650;font-size:15px;flex:none}
 #adone p{margin:8px 0 0;color:var(--mid);word-break:keep-all}#adone .go2{margin-top:20px}
 #wait{display:none;max-width:760px;margin:0 auto;padding:8px max(18px,3vw) 40px}.wait #wait{display:block}.wait #score,.wait #pl,.wait #zo,.wait #zi,.wait #photo,.wait #set{display:none!important}#wait h2{font-size:24px;letter-spacing:-.03em;margin:12px 0 6px;line-height:1.25}#wait>p{margin:0;color:var(--mid);word-break:keep-all}#wp img{display:block;width:100%;height:auto;border-radius:16px;margin-top:22px;background:var(--soft)}
-#wbar{height:4px;border-radius:2px;background:var(--soft);overflow:hidden;margin-top:18px}#wb{display:block;height:100%;width:0;border-radius:5px;background:var(--ac);transition:width .6s}#wagain{margin-top:18px}#wait :is(.go2,.say button){background:#1c1a19;color:#f4efe6}
+#wbar{height:4px;border-radius:2px;background:var(--soft);overflow:hidden;margin-top:18px}#wb{display:block;height:100%;width:0;border-radius:5px;background:var(--ac);transition:width .6s}#wagain{margin-top:18px}#wait :is(.go2,.say button){background:#2f3136;color:#fff}
 #pics img{height:auto;background:var(--soft)}#pics img+img{margin-top:14px}
 .m.fl{background:#fdeacb;mix-blend-mode:multiply}.m.fl.lp{background:#f3c870}
 /* checking */
@@ -150,5 +150,5 @@ input[type=range]::-moz-range-thumb{border:0;width:16px;height:16px;border-radiu
 <dialog id="dlg" autofocus tabindex="-1" aria-labelledby="dh"><div class="hd"><h2 id="dh">설정</h2><button class="ic" data-x aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="opts"></div>
 <details id="foot"><summary><span>저작권</span><span id="ver"></span></summary><p>피아노 <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a>, Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, 편집함. 솔로 악기 <a href="https://github.com/sgossner/VSCO-2-CE">VSCO 2 CE</a>, CC0. 첼로는 합주단 녹음. 예시 악보 <a href="https://www.mutopiaproject.org">Mutopia Project</a>. 아리오소 Hermógenes Hebert Pereira Oliveira, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. 인식 <a href="https://github.com/liebharc/homr">homr</a>, AGPL 3.0, 인식 모델 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. 악보 그리기 <a href="https://www.verovio.org">Verovio</a>, LGPL 3.0. 글꼴 <a href="https://github.com/orioncactus/pretendard">Pretendard</a>, OFL 1.1.</p></details></dialog>
 <dialog id="shot" autofocus tabindex="-1" aria-labelledby="sh"><div class="hd"><h2 id="sh">원본 사진</h2><button class="ic" data-x aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="pics"></div></dialog>
-<script src="score.js?v=d8f9047133"></script><script src="player.js?v=d8f9047133"></script><script src="view.js?v=d8f9047133"></script><script src="editor.js?v=d8f9047133"></script><script src="local.js?v=d8f9047133"></script><script src="library.js?v=d8f9047133"></script>
+<script src="score.js?v=ed7e3c1c52"></script><script src="player.js?v=ed7e3c1c52"></script><script src="view.js?v=ed7e3c1c52"></script><script src="editor.js?v=ed7e3c1c52"></script><script src="local.js?v=ed7e3c1c52"></script><script src="library.js?v=ed7e3c1c52"></script>
 </body></html>
