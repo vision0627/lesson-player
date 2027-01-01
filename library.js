@@ -12,10 +12,10 @@ const FAM = 'family' in document.documentElement.dataset;
 // ---------- the list ----------
 const state = s => s.status == 'waiting' ? [LOCAL ? '변환 중' : '변환 대기', 'w'] : s.status == 'failed' ? ['변환 안 됨', 'w'] : s.left ? [`의심 마디 ${s.left}곳`, 'w'] : [`${s.bars || ''}마디`, ''];
 function library() {
-  const my = [...MY.values()].sort((a, b) => (b.at || 0) - (a.at || 0)), row = s => { const [t, c] = state(s); return `<div class="rw"><button data-p="${esc(s.id)}"${s.id == P?.id ? ' aria-current="true"' : ''}><span class="art" data-c="${esc(s.ins)}">${art(INS[s.ins] ? s.ins : 'violin')}</span><span><b>${esc(s.title)}</b><small>${s.by ? esc(s.by) + ' · ' : ''}<i class="${c}">${t}</i></small></span></button><button class="ic" data-e="${esc(s.id)}" aria-label="${esc(s.title)} 정보 바꾸기"><svg class="i" viewBox="0 0 24 24"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01" stroke-width="3"/></svg></button></div>` };
+  const my = [...MY.values()].sort((a, b) => (b.at || 0) - (a.at || 0)), row = s => { const [t, c] = state(s); return `<div class="rw"><button data-p="${esc(s.id)}"${s.id == P?.id ? ' aria-current="true"' : ''}><span><b>${esc(s.title)}</b><small>${s.by ? esc(s.by) + ' · ' : ''}<i class="${c}">${t}</i></small></span><em>${INS[s.ins] || ''}</em></button><button class="ic" data-e="${esc(s.id)}" aria-label="${esc(s.title)} 정보 바꾸기"><svg class="i" viewBox="0 0 24 24"><path d="M5.500 12h.01M12 12h.01M18.500 12h.01" stroke-width="3"/></svg></button></div>` };
   $('mine').innerHTML = my.length ? my.map(row).join('') : `<p class="no">${{ load: '내 곡을 불러오는 중입니다.', slow: '내 곡을 아직 불러오지 못했습니다. 예시 곡은 그대로 쓸 수 있습니다.', off: FAM ? '사진을 넣으려면 초대받은 이메일로 Claude에 로그인하고 이 링크를 다시 열어 주세요. 아래 예시 곡은 바로 연주해 볼 수 있습니다.' : '악보 추가는 앱 주인이 Claude에 로그인했을 때만 됩니다. 아래 예시 곡은 누구나 연주해 볼 수 있습니다.', on: '아직 없습니다' }[dbs]}</p>`;
   const guest = dbs == 'off'; $('new').hidden = $('myh').hidden = guest; $('new').disabled = !DB || !AS;
-  $('ls').innerHTML = D.pieces.map(p => `<div class="rw"><button data-p="${p.id}"${p.id == P?.id ? ' aria-current="true"' : ''}><span class="art" data-c="${p.ins}">${art(p.ins)}</span><span><b>${esc(p.title)}</b><small>${esc(p.by)}</small></span></button></div>`).join('');
+  $('ls').innerHTML = D.pieces.map(p => `<div class="rw"><button data-p="${p.id}"${p.id == P?.id ? ' aria-current="true"' : ''}><span><b>${esc(p.title)}</b><small>${esc(p.by)}</small></span><em>${INS[p.ins] || ''}</em></button></div>`).join('');
 }
 $('lib').addEventListener('click', e => { const b = e.target.closest('[data-p]'), m = e.target.closest('[data-e]'); if (m) { $('lib').close(); return form(MY.get(m.dataset.e)) } if (!b) return; $('lib').close(); if (b.dataset.p != P?.id) open(b.dataset.p) });
 $('new').onclick = () => { $('lib').close(); form() };
@@ -37,7 +37,7 @@ async function put(meta, sc, unit, at) {
   const me = opening, p = await build(meta, sc.doc, unit); if (me != opening) return; number(p, SC.ids(sc.doc), !!p.pick);
   document.body.classList.remove('wait'); title(p); await show(p, at ? p.ms.find(m => m[1] == at)?.[0] : 0); if (!at) $('main').scrollTop = 0; ui(); check(); if (ctx) need().forEach(n => load(n).catch(() => { }));
 }
-function title(s) { document.documentElement.dataset.c = INS[s.ins] ? s.ins : 'violin'; document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--field').trim(); $('art').innerHTML = art(INS[s.ins] ? s.ins : 'violin'); $('ti').textContent = s.title; $('by').textContent = s.by || INS[s.ins] || '' }
+function title(s) { $('ti').textContent = s.title; $('by').textContent = s.by || INS[s.ins] || '' }
 function check() { const n = P.mine ? Object.keys(P.flags).length : 0; $('fix').hidden = !P.mine; $('chk').hidden = !n; $('chk').textContent = `의심 마디 ${n}곳 확인하기` }
 $('fix').onclick = () => edit(P.ms[mi(here())][1]); $('chk').onclick = () => edit();
 const ask = s => FAM ? `「${s.title}」 악보 사진 넣었어요. 변환해 주세요.` : `「${s.title}」 변환해줘`;

@@ -11,13 +11,6 @@ const EN=(()=>{let w,tk,boot,n=0;const wait={},SIZE=8254797;
     catch{w?.terminate?.();w=null;const add=s=>new Promise((y,x)=>{const e=document.createElement('script');e.src=s;e.onload=y;e.onerror=x;document.head.append(e)});await add('engraver.js');await add('verovio.js');tk=await toolkit(verovio)}
   }
   return async(xml,width)=>{await(boot??=start().catch(e=>{boot=null;throw e}));return w?new Promise((y,x)=>{wait[++n]=[y,x];w.postMessage({id:n,xml,width})}):engrave(tk,xml,width)}})();
-// ---------- cover art ----------
-const body='M24 18c3.800 0 6.800 1.700 6.800 5.200 0 2.700-2.100 3.400-2.100 5.400s3.600 3.100 3.600 7.700c0 5.100-3.800 8-8.300 8s-8.300-2.900-8.300-8c0-4.600 3.600-5.700 3.600-7.700s-2.100-2.700-2.100-5.400C17.200 19.700 20.200 18 24 18z',bowed='<path d="'+body+'"/><path d="M22.700 21V7.500a1.300 1.300 0 0 1 2.600 0V21z"/><circle cx="24" cy="5" r="2.300"/><path d="M20.600 8.300h6.800M20.600 11.300h6.800" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/><path d="M20.300 28.800c-1.300 1.600.8 2.900-.5 4.700M27.700 28.800c1.300 1.600-.8 2.900.5 4.700M24 20v14" fill="none" stroke="var(--field)" stroke-width="1.300" stroke-linecap="round"/><path d="M22.400 35.500h3.200L24.900 41h-1.800z" fill="var(--field)"/>';
-const ART={
-flute:'<g transform="rotate(-42 24 24)"><rect x="0" y="21.300" width="48" height="6" rx="3"/><rect x="5" y="19.300" width="10" height="10" rx="5"/><ellipse cx="11.250" cy="24.300" rx="1.900" ry="1.400" fill="var(--field)"/><path d="M19 21v6.600M40.500 21v6.600" stroke="var(--field)" stroke-width="1.300"/><g stroke="var(--field)" stroke-width="1.200"><circle cx="24" cy="23.600" r="3.100"/><circle cx="29.800" cy="23.600" r="3.100"/><circle cx="35.600" cy="23.600" r="3.100"/></g></g>',
-violin:'<g transform="translate(-1 .5) rotate(32 24 24)">'+bowed+'</g>',
-cello:'<g transform="translate(0 -1.500)"><path d="M24 43v5.500" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/><g transform="translate(24 44) scale(1.140 .98) translate(-24 -44)">'+bowed+'</g></g>'};
-const art=n=>`<svg viewBox="0 0 48 48" width="100%" height="100%" fill="currentColor" aria-hidden="true" style="display:block;padding:3%">${ART[n]}</svg>`;
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.style.bottom=Math.max($('pl').offsetHeight,$('ep').offsetHeight)+34+'px';t.classList.add('s');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('s'),5200)};
 // ---------- score ----------
 // a phone starts with a smaller score, and remembers its own size

@@ -12,7 +12,7 @@ let ctx,G={},buf={},voices=[],loading={};
 function ir(t,lp){const n=ctx.sampleRate*t|0,b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0,e=0;for(let i=0;i<n;i++){const k=i/n,a=lp*(1-.7*k);y+=a*((Math.random()*2-1)-y);d[i]=i<.012*ctx.sampleRate?0:y*Math.exp(-6.9*k);e+=d[i]*d[i]}e=Math.sqrt(e);for(let i=0;i<n;i++)d[i]/=e}return b}
 // An iPhone on silent mutes Web Audio unless the page counts as a music player. Two ways to become one, both used because one alone was
 // not enough on a real iPhone: say so (audioSession, before any sound is set up), and keep an <audio> element with silence playing.
-const VERSION='2027-01-02 · 6',IOS=/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0;let silent;
+const VERSION='2027-01-02 · 7',IOS=/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0;let silent;
 const session=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!='playback')navigator.audioSession.type='playback'}catch{}};session();
 function loud(){session();if(!IOS)return;
   if(!silent){const n=44100,b=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,n,true);b.setUint32(28,n*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
