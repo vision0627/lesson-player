@@ -1,3 +1,5 @@
+// The website's build number (?v=…), passed on to every file the app loads, so that files of two versions can never mix. Empty elsewhere.
+const BUILD=new URL(document.currentScript.src).search;
 // The score itself: packing, timing for the player, and every correction a teacher can make.
 // A score is {doc: MusicXML document, pos, lines, flags, doubt}. 3360 ticks = one quarter note.
 const SC = (() => {

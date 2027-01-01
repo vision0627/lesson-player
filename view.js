@@ -5,7 +5,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const EN=(()=>{let w,tk,boot,n=0;const wait={},SIZE=8254797;
   async function start(){
     const r=await fetch('verovio.js');if(!r.ok)throw Error('verovio');const rd=r.body.getReader(),ch=[];let k=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);k+=value.length;const e=$('ld');if(e)e.style.width=Math.min(100,k/SIZE*100)+'%'}
-    const src=await(await fetch('engraver.js')).text();
+    const src=await(await fetch('engraver.js'+BUILD)).text();
     try{await new Promise((y,x)=>{w=new Worker(URL.createObjectURL(new Blob([...ch,'\n',src],{type:'text/javascript'})));const t=setTimeout(()=>x(Error('slow')),25000);w.onerror=e=>{clearTimeout(t);x(e)};
       w.onmessage=e=>{const m=e.data;if(m.ready){clearTimeout(t);y();return}const p=wait[m.id];delete wait[m.id];m.err?p[1](Error(m.err)):p[0](m.r)}})}
     catch{w?.terminate?.();w=null;const add=s=>new Promise((y,x)=>{const e=document.createElement('script');e.src=s;e.onload=y;e.onerror=x;document.head.append(e)});await add('engraver.js');await add('verovio.js');tk=await toolkit(verovio)}

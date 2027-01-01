@@ -42,7 +42,7 @@ const ready = (async () => {
   const all = Object.entries(FILES).map(async ([k, f]) => { const p = await Promise.all(f.map(load)); if (p.length == 1) raw[k] = p[0]; else { const o = new Uint8Array(p.reduce((a, b) => a + b.length, 0)); let n = 0; for (const x of p) { o.set(x, n); n += x.length } raw[k] = o } });
   const rt = load('ort-wasm-simd-threaded.wasm').then(b => ortFactory({ numThreads: NT, wasmBinary: b.buffer, locateFile: f => at(f) })).then(w => { W = w; if (W._OrtInit(NT, 3)) fail('init') });
   const pp = loadPyodide({ indexURL: at(''), packages: ['numpy', 'opencv-python', 'pillow'], checkIntegrity: false });
-  const txt = Promise.all(['omr/homr.json', 'tools/convert.py', 'reader.py'].map(f => fetch(new URL(f, import.meta.url)).then(r => r.text())));
+  const txt = Promise.all(['omr/homr.json', 'tools/convert.py', 'reader.py'].map(f => fetch(new URL(f + self.location.search, import.meta.url)).then(r => r.text())));
   [py] = await Promise.all([pp, rt, ...all]); const [homr, conv, main] = await txt; py.globals.set('HOMR', homr); py.FS.writeFile('convert.py', conv); py.runPython(main);
 })();
 ready.then(() => say('ready'), e => say('error', String(e?.message || e)));

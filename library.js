@@ -105,7 +105,7 @@ async function storage(first) {
 }
 $('add').addEventListener('close', () => { const s = P?.wait && MY.get(P.id); if (s && !waits(s)) open(s.id) });
 (async () => {
-  try { D = await (await fetch('songs.json')).json() } catch (e) { $('ti').textContent = '페이지를 열지 못했습니다'; $('by').textContent = '새로고침해 주세요.'; console.error(e); return }
+  try { D = await (await fetch('songs.json' + BUILD)).json() } catch (e) { $('ti').textContent = '페이지를 열지 못했습니다'; $('by').textContent = '새로고침해 주세요.'; console.error(e); return }
   const mine = !D.pieces.some(p => p.id == st.piece); let gone; const first = () => { if (gone) return; gone = 1; open(MY.has(st.piece) ? st.piece : D.pieces.some(p => p.id == st.piece) ? st.piece : D.pieces[0].id) };
   storage(mine ? first : () => { }); if (!mine) first(); else busy(true);
   let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => fit().catch(console.error), 120) }).observe($('main'));

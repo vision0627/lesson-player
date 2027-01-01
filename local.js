@@ -14,7 +14,7 @@ const LOCAL = !window.claude?.use && (() => {
   let w = null, job = null; const queue = [], look = { id: null, f: 0, step: '' };
   const show = (step, f) => { look.step = step; look.f = f; LOCAL.onprogress?.(look) };
   function worker() {
-    if (w) return w; w = new Worker('reader.js', { type: 'module' }); w.onerror = e => end(Error(e.message || 'worker'));
+    if (w) return w; w = new Worker('reader.js' + BUILD, { type: 'module' }); w.onerror = e => end(Error(e.message || 'worker'));
     w.onmessage = ({ data: { k, v } }) => { if (!job && k != 'error') return; if (k == 'load') show(`변환 프로그램을 받는 중 (처음 한 번, 약 150MB)`, v); else if (k == 'ready') show('사진을 읽을 준비 중', 0); else if (k == 'prog') show(v[1] > 1 ? `${v[0]} / ${v[1]}쪽을 읽는 중` : '악보를 읽는 중', v[2]); else if (k == 'twice') show('틀린 곳이 없는지 한 번 더 읽는 중', v); else if (k == 'done') end(null, v); else if (k == 'error') end(Error(v)) }; return w;
   }
   async function end(e, v) {
@@ -43,3 +43,10 @@ const LOCAL = !window.claude?.use && (() => {
 })();
 // A small helper of the browser's: keeps the 150 MB reader on the device and lets it use several processor cores. Needs one reload.
 if (LOCAL && 'serviceWorker' in navigator && !self.crossOriginIsolated) navigator.serviceWorker.register('sw.js').then(async () => { await navigator.serviceWorker.ready; let was; try { was = sessionStorage.getItem('sw'); sessionStorage.setItem('sw', '1') } catch { was = 1 } if (!was) location.reload() }).catch(() => { });
+// The phone may still hold the page of an older version: ask the site which one is newest, and open that, twice at most, unless something is going on
+if (LOCAL && BUILD) (async () => {
+  if (location.search) history.replaceState(null, '', location.pathname + location.hash);
+  const t = await (await fetch('index.html?' + Date.now(), { cache: 'no-store' })).text(), v = t.match(/score\.js(\?v=\w+)/)?.[1]; let k;
+  if (!v || v == BUILD || (k = +sessionStorage.getItem('new' + v)) > 1 || T || waiting || document.querySelector('dialog[open]')) return;
+  sessionStorage.setItem('new' + v, k + 1); location.replace(location.pathname + v);
+})().catch(() => { });
