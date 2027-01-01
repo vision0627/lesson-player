@@ -19,7 +19,9 @@ cello:'<rect width="100" height="100" fill="#9b1c5e"/><path d="M0 100V60C30 44 7
 const art=n=>`<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" style="display:block">${ART[n]}</svg>`;
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.style.bottom=Math.max($('pl').offsetHeight,$('ep').offsetHeight)+34+'px';t.classList.add('s');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('s'),5200)};
 // ---------- score ----------
-const pageWidth=()=>clamp(Math.round($('score').clientWidth/(document.body.classList.contains('ed')?.52:.42*1.25**st.z)/50)*50,document.body.classList.contains('ed')?700:400,4200);
+// a phone starts with a smaller score, and remembers its own size
+const zk=()=>$('score').clientWidth<560?'zp':'z';
+const pageWidth=()=>clamp(Math.round($('score').clientWidth/(document.body.classList.contains('ed')?.52:(zk()=='zp'?.26:.42)*1.25**st[zk()])/50)*50,document.body.classList.contains('ed')?700:400,4200);
 let layout='',seen={};
 // a score becomes something the player can play
 async function build(meta,doc,unit,from){from??=short(doc)?0:1;SC.parts(doc).forEach(p=>SC.bars(p).forEach((m,i)=>m.setAttribute('number',i+from)));const W=pageWidth(),xml=SC.ser(doc),eng=await EN(xml,W),p={...meta,...SC.timing(doc,eng,unit),xml,eng:{W,svg:eng.svg}};p.num=Object.fromEntries(p.ms.map(m=>[m[1],0]));
@@ -28,7 +30,7 @@ async function build(meta,doc,unit,from){from??=short(doc)?0:1;SC.parts(doc).for
 const short=doc=>{const c=SC.count(doc,0);return SC.ids(doc).length>1&&Math.max(...c.staves.map(x=>x.got))<c.want-.01};
 const number=(p,ids,up)=>{p.num=Object.fromEntries(ids.map((x,i)=>[x,i+(up?0:1)]))};
 function show(p,at=0){if(T)stop();P=p;loop=null;cur=Math.min(at,P.end-.01);layout='';anc=[];return fit()}
-async function fit(){if(!P?.xml||document.body.classList.contains('wait'))return;const p=P,W=pageWidth(),key=W+p.id+(p.rev||'');$('zi').disabled=W<=400||st.z>=4;$('zo').disabled=W>=4200||st.z<=-4;
+async function fit(){if(!P?.xml||document.body.classList.contains('wait'))return;const p=P,W=pageWidth(),key=W+p.id+(p.rev||'');$('zi').disabled=W<=400||st[zk()]>=4;$('zo').disabled=W>=4200||st[zk()]<=-4;
   if(layout!=key){layout=key;if(p.eng.W!=W){const e=await EN(p.xml,W);if(layout!=key||P!=p)return;p.eng={W,svg:e.svg}}
     const d=new DOMParser().parseFromString(p.eng.svg,'image/svg+xml').documentElement;$('score').querySelector(':scope>svg')?.remove();$('score').prepend(document.importNode(d,true))}
   $('score').style.paddingBottom=($('pl').offsetHeight||$('ep').offsetHeight)+50+'px';measure();if(!P.ed)roll()}
@@ -64,7 +66,7 @@ function span(a,z){let r=null;P.ms.forEach(([q,id],i)=>{if(id!=vis[a].id)return;
 function setLoop(i,j,quiet){loop=i==null?null:{i,j,s:P.ms[i][0],e:mend(j)};bump=0;paint();region();loopUI();if(!quiet){if(T)rebase();else if(loop&&(cur<loop.s-.01||cur>=loop.e-.01)){cur=loop.s;draw(true)}}}
 function loopUI(){$('lp').setAttribute('aria-pressed',!!loop);$('lc').innerHTML=loop?`<button id="lx" aria-label="반복 해제">${loop.i==loop.j?nm(loop.i)+'마디':String(nm(loop.i)).trim().replace('시작','처음')+'–'+nm(loop.j)+'마디'} 반복<svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>`:''}
 $('lc').onclick=()=>setLoop(null);
-$('lp').onclick=()=>{if(loop)return setLoop(null);const i=mi(here()),k=anc[i].v.sys;let a=i,z=i;while(a&&anc[a-1].v.sys==k&&anc[a-1].v.i<anc[a].v.i)a--;while(z+1<anc.length&&anc[z+1].v.sys==k&&anc[z+1].v.i>anc[z].v.i)z++;if(P.pick&&!a&&!z)z=1;setLoop(a,z);toast('지금 줄을 반복합니다. 아래 색칠된 칸의 양끝을 끌면 구간이 바뀝니다.')};
+$('lp').onclick=()=>{if(loop)return setLoop(null);const i=mi(here()),k=anc[i].v.sys;let a=i,z=i;while(a&&anc[a-1].v.sys==k&&anc[a-1].v.i<anc[a].v.i)a--;while(z+1<anc.length&&anc[z+1].v.sys==k&&anc[z+1].v.i>anc[z].v.i)z++;if(P.pick&&!a&&!z)z=1;setLoop(a,z);toast(st.min?'지금 줄을 반복합니다. 구간을 바꾸려면 아래 창을 펼쳐 주세요.':'지금 줄을 반복합니다. 아래 색칠된 칸의 양끝을 끌면 구간이 바뀝니다.')};
 let rd=null;const rb=e=>{const r=$('roll').getBoundingClientRect();return clamp((e.clientX-r.left)/r.width,0,.9999)*P.end};
 $('roll').addEventListener('pointerdown',e=>{if(!P||e.button)return;$('roll').setPointerCapture(e.pointerId);const h=e.target.dataset?.h;rd={h};if(h)rd.i=loop.i,rd.j=loop.j;else{rd.b=rb(e);rd.x=e.clientX}});
 $('roll').addEventListener('pointermove',e=>{if(!rd)return;const m=mi(rb(e));if(rd.h){if(rd.h=='i')rd.i=Math.min(m,rd.j);else rd.j=Math.max(m,rd.i);if(rd.i!=loop.i||rd.j!=loop.j){loop={i:rd.i,j:rd.j,s:P.ms[rd.i][0],e:mend(rd.j)};paint();region();loopUI()}}
@@ -116,8 +118,11 @@ const lineStart=()=>{const b=here(),k=anc[mi(b)].v.sys;let i=mi(b);while(i&&anc[
 $('song').onclick=()=>{if(D){library();$('lib').showModal()}};
 document.querySelectorAll('dialog').forEach(d=>{const f=d.showModal;d.showModal=function(){$('toast').classList.remove('s');f.call(d)}});
 new ResizeObserver(()=>document.body.style.setProperty('--plh',$('pl').offsetHeight+'px')).observe($('pl'));
+// the player can shrink to its one row of buttons
+function slim(){$('pl').classList.toggle('min',st.min);const b=$('fold'),t=st.min?'타임라인과 악기 선택 펼치기':'타임라인과 악기 선택 감추기';b.setAttribute('aria-expanded',!st.min);b.setAttribute('aria-label',t);b.title=t}
+$('fold').onclick=()=>{st.min=!st.min;save();slim();if(P&&!P.wait){$('score').style.paddingBottom=$('pl').offsetHeight+50+'px';roll();draw(true)}};slim();
 $('ver').textContent=VERSION;
-const zoom=d=>{st.z=clamp(st.z+d,-4,4);save();fit()};$('zi').onclick=()=>zoom(1);$('zo').onclick=()=>zoom(-1);
+const zoom=d=>{const k=zk();st[k]=clamp(st[k]+d,-4,4);save();fit()};$('zi').onclick=()=>zoom(1);$('zo').onclick=()=>zoom(-1);
 $('sp').onclick=()=>{hint();speed();$('spd').showModal();lift()};$('set').onclick=()=>$('dlg').showModal();$('photo').onclick=()=>{if(T)stop();pictures();$('shot').showModal()};
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target==d||e.target.closest('[data-x]'))d.close()});
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||!P?.xml||document.body.matches('.ed,.wait')||e.metaKey||e.ctrlKey)return;const k=e.key,step=d=>go(P.ms[clamp(mi(here())+d,0,P.ms.length-1)][0]);
