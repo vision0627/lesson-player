@@ -10,14 +10,15 @@ let D,P,vis=[],anc=[],loop=null,cur=0;          // cur: position in beats while 
 // ---------- sound ----------
 let ctx,G={},buf={},voices=[],loading={};
 function ir(t,lp){const n=ctx.sampleRate*t|0,b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0,e=0;for(let i=0;i<n;i++){const k=i/n,a=lp*(1-.7*k);y+=a*((Math.random()*2-1)-y);d[i]=i<.012*ctx.sampleRate?0:y*Math.exp(-6.9*k);e+=d[i]*d[i]}e=Math.sqrt(e);for(let i=0;i<n;i++)d[i]/=e}return b}
-// An iPhone on silent mutes Web Audio unless the page says that it plays music. Older ones have no such setting, but do the same while an <audio> element plays.
-let silent;
-function loud(){
-  try{if(navigator.audioSession){if(navigator.audioSession.type!='playback')navigator.audioSession.type='playback';return}}catch{}
-  if(!/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)||!navigator.maxTouchPoints)return;
-  if(!silent){const n=4000,b=new DataView(new ArrayBuffer(44+n)),w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+n,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,8000,true);b.setUint16(32,1,true);b.setUint16(34,8,true);w(36,'data');b.setUint32(40,n,true);for(let i=0;i<n;i++)b.setUint8(44+i,128);
-    silent=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));silent.loop=true;silent.setAttribute('playsinline','')}
-  silent.play().catch(()=>{})}
+// An iPhone on silent mutes Web Audio unless the page counts as a music player. Two ways to become one, both used because one alone was
+// not enough on a real iPhone: say so (audioSession, before any sound is set up), and keep an <audio> element with silence playing.
+const VERSION='2027-01-02 · 3',IOS=/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>0;let silent;
+const session=()=>{try{if(navigator.audioSession&&navigator.audioSession.type!='playback')navigator.audioSession.type='playback'}catch{}};session();
+function loud(){session();if(!IOS)return;
+  if(!silent){const n=44100,b=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,n,true);b.setUint32(28,n*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);
+    silent=document.createElement('audio');silent.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));silent.loop=true;silent.preload='auto';silent.setAttribute('playsinline','');silent.setAttribute('x-webkit-airplay','deny');silent.disableRemotePlayback=true;document.body.append(silent);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden&&!T)silent.pause()})}
+  if(silent.paused)silent.play().catch(e=>console.warn('silent',e))}
 // Called inside a tap: starts the sound, and builds it again if the phone has shut it down (a call, another app)
 function wake(){loud();if(!ctx||ctx.state=='closed'||wake.stuck){const old=ctx;wake.stuck=false;graph();old?.close?.().catch(()=>{})}
   ctx.resume().catch(()=>{});const c=ctx;clearTimeout(wake.t);wake.t=setTimeout(()=>{if(c==ctx&&c.state!='running'&&!document.hidden){wake.stuck=true;toast('휴대폰이 소리를 막고 있습니다. 재생을 한 번 더 눌러 주세요.')}},1500)}

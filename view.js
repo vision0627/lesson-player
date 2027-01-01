@@ -116,6 +116,7 @@ const lineStart=()=>{const b=here(),k=anc[mi(b)].v.sys;let i=mi(b);while(i&&anc[
 $('song').onclick=()=>{if(D){library();$('lib').showModal()}};
 document.querySelectorAll('dialog').forEach(d=>{const f=d.showModal;d.showModal=function(){$('toast').classList.remove('s');f.call(d)}});
 new ResizeObserver(()=>document.body.style.setProperty('--plh',$('pl').offsetHeight+'px')).observe($('pl'));
+$('ver').textContent=VERSION;
 const zoom=d=>{st.z=clamp(st.z+d,-4,4);save();fit()};$('zi').onclick=()=>zoom(1);$('zo').onclick=()=>zoom(-1);
 $('sp').onclick=()=>{hint();speed();$('spd').showModal();lift()};$('set').onclick=()=>$('dlg').showModal();$('photo').onclick=()=>{if(T)stop();pictures();$('shot').showModal()};
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target==d||e.target.closest('[data-x]'))d.close()});
