@@ -12,11 +12,12 @@ const EN=(()=>{let w,tk,boot,n=0;const wait={},SIZE=8254797;
   }
   return async(xml,width)=>{await(boot??=start().catch(e=>{boot=null;throw e}));return w?new Promise((y,x)=>{wait[++n]=[y,x];w.postMessage({id:n,xml,width})}):engrave(tk,xml,width)}})();
 // ---------- cover art ----------
+const body='M24 18c3.800 0 6.800 1.700 6.800 5.200 0 2.700-2.100 3.400-2.100 5.400s3.600 3.100 3.600 7.700c0 5.100-3.800 8-8.300 8s-8.300-2.900-8.300-8c0-4.600 3.600-5.700 3.600-7.700s-2.100-2.700-2.100-5.400C17.200 19.700 20.200 18 24 18z',bowed='<path d="'+body+'"/><path d="M22.700 21V7.500a1.300 1.300 0 0 1 2.600 0V21z"/><circle cx="24" cy="5" r="2.300"/><path d="M20.600 8.300h6.800M20.600 11.300h6.800" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/><path d="M20.300 28.800c-1.300 1.600.8 2.900-.5 4.700M27.700 28.800c1.300 1.600-.8 2.900.5 4.700M24 20v14" fill="none" stroke="var(--field)" stroke-width="1.300" stroke-linecap="round"/><path d="M22.400 35.500h3.200L24.900 41h-1.800z" fill="var(--field)"/>';
 const ART={
-flute:'<rect width="100" height="100" fill="#2a63ee"/><path d="M-10 0H60L-10 78z" fill="#4d82ff"/><g transform="rotate(-38 50 50)"><rect x="-30" y="50" width="160" height="22" rx="11" fill="#173fae"/><rect x="-30" y="37" width="160" height="22" rx="11" fill="#dfe8ff"/><rect x="-30" y="51" width="160" height="8" fill="#a9bdf0"/><rect x="-30" y="40" width="160" height="3.5" rx="1.7" fill="#fff"/><g fill="#a9bdf0"><circle cx="15" cy="47" r="10.5"/><circle cx="41" cy="47" r="10.5"/><circle cx="67" cy="47" r="10.5"/><circle cx="93" cy="47" r="10.5"/></g><g fill="#f6f9ff"><circle cx="15" cy="45.5" r="8.5"/><circle cx="41" cy="45.5" r="8.5"/><circle cx="67" cy="45.5" r="8.5"/><circle cx="93" cy="45.5" r="8.5"/></g></g>',
-violin:'<rect width="100" height="100" fill="#ffb48a"/><path d="M-6 -6H70C96 8 90 34 80 44c-9 9-7 20 4 28 14 10 14 26 8 40H-6z" fill="#d9480f"/><path d="M-6 -6H58C84 10 78 32 69 43c-9 10-7 22 3 30 13 11 12 24 8 40H-6z" fill="#ee6327"/><g stroke="#ffe3d3" stroke-width="1.3"><path d="M8-2v104M16-2v104M24-2v104"/></g><path d="M61 22c-9-3-16 4-13 14 3 11 10 18 9 31-1 10-8 15-15 11" fill="none" stroke="#5a1703" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="25" r="5" fill="#5a1703"/><circle cx="43" cy="75" r="5.5" fill="#5a1703"/><path d="M46 51l14-3" stroke="#5a1703" stroke-width="2.5"/>',
-cello:'<rect width="100" height="100" fill="#9b1c5e"/><path d="M0 100V60C30 44 70 44 100 60v40z" fill="#7a114a"/><path d="M12 88c2-12 8-15 9-26C22 47 34 36 50 36s28 11 29 26c1 11 7 14 9 26H70c-1-9-7-13-20-13s-19 4-20 13z" fill="#f3c9a5"/><path d="M50 50c-6-7-15-1-11 6 2 4 7 6 11 10 4-4 9-6 11-10 4-7-5-13-11-6z" fill="#7a114a"/><g stroke="#ffe9f3" stroke-linecap="round"><path d="M32-4V104" stroke-width="2.8"/><path d="M44-4V104" stroke-width="2.2"/><path d="M56-4V104" stroke-width="1.7"/><path d="M68-4V104" stroke-width="1.2"/></g>'};
-const art=n=>`<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" style="display:block">${ART[n]}</svg>`;
+flute:'<g transform="rotate(-42 24 24)"><rect x="0" y="21.300" width="48" height="6" rx="3"/><rect x="5" y="19.300" width="10" height="10" rx="5"/><ellipse cx="11.250" cy="24.300" rx="1.900" ry="1.400" fill="var(--field)"/><path d="M19 21v6.600M40.500 21v6.600" stroke="var(--field)" stroke-width="1.300"/><g stroke="var(--field)" stroke-width="1.200"><circle cx="24" cy="23.600" r="3.100"/><circle cx="29.800" cy="23.600" r="3.100"/><circle cx="35.600" cy="23.600" r="3.100"/></g></g>',
+violin:'<g transform="translate(-1 .5) rotate(32 24 24)">'+bowed+'</g>',
+cello:'<g transform="translate(0 -1.500)"><path d="M24 43v5.500" stroke="currentColor" stroke-width="1.500" stroke-linecap="round"/><g transform="translate(24 44) scale(1.140 .98) translate(-24 -44)">'+bowed+'</g></g>'};
+const art=n=>`<svg viewBox="0 0 48 48" width="100%" height="100%" fill="currentColor" aria-hidden="true" style="display:block;padding:3%">${ART[n]}</svg>`;
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.style.bottom=Math.max($('pl').offsetHeight,$('ep').offsetHeight)+34+'px';t.classList.add('s');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('s'),5200)};
 // ---------- score ----------
 // a phone starts with a smaller score, and remembers its own size
@@ -30,10 +31,13 @@ async function build(meta,doc,unit,from){from??=short(doc)?0:1;SC.parts(doc).for
 const short=doc=>{const c=SC.count(doc,0);return SC.ids(doc).length>1&&Math.max(...c.staves.map(x=>x.got))<c.want-.01};
 const number=(p,ids,up)=>{p.num=Object.fromEntries(ids.map((x,i)=>[x,i+(up?0:1)]))};
 function show(p,at=0){if(T)stop();P=p;loop=null;cur=Math.min(at,P.end-.01);layout='';anc=[];return fit()}
+let drawn='',job; // the layout that is on the page, and the drawing under way
 async function fit(){if(!P?.xml||document.body.classList.contains('wait'))return;const p=P,W=pageWidth(),key=W+p.id+(p.rev||'');$('zi').disabled=W<=400||st[zk()]>=4;$('zo').disabled=W>=4200||st[zk()]<=-4;
-  if(layout!=key){layout=key;if(p.eng.W!=W){const e=await EN(p.xml,W);if(layout!=key||P!=p)return;p.eng={W,svg:e.svg}}
-    const d=new DOMParser().parseFromString(p.eng.svg,'image/svg+xml').documentElement;$('score').querySelector(':scope>svg')?.remove();$('score').prepend(document.importNode(d,true))}
-  $('score').style.paddingBottom=($('pl').offsetHeight||$('ep').offsetHeight)+50+'px';measure();if(!P.ed)roll()}
+  if(layout==key&&drawn!=key)return job;return job=place(p,W,key)}
+async function place(p,W,key){
+  if(layout!=key){layout=key;drawn='';if(p.eng.W!=W){let e;try{e=await EN(p.xml,W)}catch(x){if(layout==key)layout='';throw x}if(layout!=key||P!=p)return;p.eng={W,svg:e.svg}}
+    const d=new DOMParser().parseFromString(p.eng.svg,'image/svg+xml').documentElement;$('score').querySelector(':scope>svg')?.remove();$('score').prepend(document.importNode(d,true));drawn=key}
+  $('score').style.paddingBottom=$('ep').offsetHeight+34+'px';measure();if(!P.ed)roll()}
 function measure(){const s=$('score');if(!P||!s.querySelector(':scope>svg'))return;const o=s.getBoundingClientRect(),R=e=>{const r=e.getBoundingClientRect();return{l:r.left-o.left,r:r.right-o.left,t:r.top-o.top,b:r.bottom-o.top}},E=i=>document.getElementById(i),sys=[];
   seen={};vis=[];
   P.ms.forEach(([,id])=>{if(seen[id])return;const m=E(id),y=[...m.querySelectorAll('.staff')],a=R(y[0].querySelector(':scope>path')),z=R(y.at(-1).querySelectorAll(':scope>path')[4]),g=m.closest('.system');let k=sys.indexOf(g);if(k<0)k=sys.push(g)-1;const v={id,i:vis.length,n:P.num[id],l:a.l,r:a.r,t:a.t,b:z.b,sys:k};seen[id]=v;vis.push(v)});
@@ -55,7 +59,7 @@ function draw(force){if(!P||!anc.length)return;let b=cur,c=0;
   const bar=$('bar');bar.style.transform=`translate(${x}px,${v.t-14}px)`;bar.style.height=v.b-v.t+28+'px';
   $('ph').style.left=b/P.end*100+'%';$('r2').style.clipPath=`inset(-4px ${100-b/P.end*100}% -4px 0)`;
   const cap=nm(i)+'마디';if(cap!=lastCap||force){lastCap=cap;$('now').innerHTML=`<b>${cap}</b> / ${vis.at(-1).n}`;const r=$('roll');r.setAttribute('aria-valuemax',P.ms.length);r.setAttribute('aria-valuenow',i+1);r.setAttribute('aria-valuetext',cap)}
-  if(v.sys!=lastSys||force){lastSys=v.sys;const m=$('main'),top=$('score').offsetTop,see=m.clientHeight-($('pl').offsetHeight||$('ep').offsetHeight)-30,head=P.ed?10:90;if(v.t+top-head<m.scrollTop||v.b+top+20>m.scrollTop+see)m.scrollTop=Math.max(0,v.t+top-head-20)}
+  if(v.sys!=lastSys||force){lastSys=v.sys;const m=$('main'),top=$('score').offsetTop,see=m.clientHeight-$('ep').offsetHeight-16,head=4;if(v.t+top-head<m.scrollTop||v.b+top+20>m.scrollTop+see)m.scrollTop=Math.max(0,v.t+top-head-20)}
   let mk=0,hi=P.marks.length-1;while(mk<hi){const x=mk+hi+1>>1;P.marks[x][0]<=b+1e-4?mk=x:hi=x-1}if(c||!T)mk=-1;
   if(mk!=lastMark||force){lastMark=mk;const S=new Set;if(mk>=0)for(let j=Math.max(0,mk-60);j<=mk;j++){P.marks[j][2].forEach(n=>S.delete(n));P.marks[j][1].forEach(n=>S.add(n))}
     lit.forEach(n=>document.getElementById(n)?.classList.remove('on'));lit=[...S];lit.forEach(n=>{const e=document.getElementById(n);if(e?.classList.contains('note'))e.classList.add('on')})}}
@@ -66,7 +70,7 @@ function span(a,z){let r=null;P.ms.forEach(([q,id],i)=>{if(id!=vis[a].id)return;
 function setLoop(i,j,quiet){loop=i==null?null:{i,j,s:P.ms[i][0],e:mend(j)};bump=0;paint();region();loopUI();if(!quiet){if(T)rebase();else if(loop&&(cur<loop.s-.01||cur>=loop.e-.01)){cur=loop.s;draw(true)}}}
 function loopUI(){$('lp').setAttribute('aria-pressed',!!loop);$('lc').innerHTML=loop?`<button id="lx" aria-label="반복 해제">${loop.i==loop.j?nm(loop.i)+'마디':String(nm(loop.i)).trim().replace('시작','처음')+'–'+nm(loop.j)+'마디'} 반복<svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button>`:''}
 $('lc').onclick=()=>setLoop(null);
-$('lp').onclick=()=>{if(loop)return setLoop(null);const i=mi(here()),k=anc[i].v.sys;let a=i,z=i;while(a&&anc[a-1].v.sys==k&&anc[a-1].v.i<anc[a].v.i)a--;while(z+1<anc.length&&anc[z+1].v.sys==k&&anc[z+1].v.i>anc[z].v.i)z++;if(P.pick&&!a&&!z)z=1;setLoop(a,z);toast(st.min?'지금 줄을 반복합니다. 구간을 바꾸려면 아래 창을 펼쳐 주세요.':'지금 줄을 반복합니다. 아래 색칠된 칸의 양끝을 끌면 구간이 바뀝니다.')};
+$('lp').onclick=()=>{if(loop)return setLoop(null);const i=mi(here()),k=anc[i].v.sys;let a=i,z=i;while(a&&anc[a-1].v.sys==k&&anc[a-1].v.i<anc[a].v.i)a--;while(z+1<anc.length&&anc[z+1].v.sys==k&&anc[z+1].v.i>anc[z].v.i)z++;if(P.pick&&!a&&!z)z=1;setLoop(a,z);toast('지금 줄을 반복합니다')};
 let rd=null;const rb=e=>{const r=$('roll').getBoundingClientRect();return clamp((e.clientX-r.left)/r.width,0,.9999)*P.end};
 $('roll').addEventListener('pointerdown',e=>{if(!P||e.button)return;$('roll').setPointerCapture(e.pointerId);const h=e.target.dataset?.h;rd={h};if(h)rd.i=loop.i,rd.j=loop.j;else{rd.b=rb(e);rd.x=e.clientX}});
 $('roll').addEventListener('pointermove',e=>{if(!rd)return;const m=mi(rb(e));if(rd.h){if(rd.h=='i')rd.i=Math.min(m,rd.j);else rd.j=Math.max(m,rd.i);if(rd.i!=loop.i||rd.j!=loop.j){loop={i:rd.i,j:rd.j,s:P.ms[rd.i][0],e:mend(rd.j)};paint();region();loopUI()}}
@@ -82,18 +86,18 @@ addEventListener('pointerup',e=>{if(!drag)return;const{i,j}=drag;drag=null;if(i!
 // ---------- controls ----------
 const TG=[['solo',()=>INS[P.ins]],['rh',()=>'오른손'],['lh',()=>'왼손']];
 const OPT=[['tone','피아노 음색',[['soft','부드럽게'],['clear','또렷하게']]],['room','울림',[['none','없음'],['room','연습실'],['hall','연주홀']]],['a4','기준음',[[440,'440'],[441,'441'],[442,'442'],[443,'443']]]];
-const RG=[['pv','반주 크기',0,100,'%'],['sv','솔로 크기',0,100,'%'],['lat','화면 늦추기',0,400,'ms','블루투스 스피커에서 바가 소리보다 앞서면 올리세요.']];
-const SW=[['cnt','예비박 세고 시작'],['ramp','반복할 때마다 5%씩 원래 속도까지'],['ped','페달 자동으로 밟기']];
-const val=k=>k=='ped'?!!st.ped[P.id]:st[k],fill=r=>r.style.setProperty('--v',(r.value-r.min)/(r.max-r.min)*100+'%');
+const RG=[['pv','반주 크기',0,100,'%'],['sv','솔로 크기',0,100,'%'],['lat','블루투스 지연',0,400,'ms']];
+const SW=[['cnt','예비박 세고 시작'],['ramp','반복할 때마다 조금씩 빠르게'],['ped','자동 페달']];
+const val=k=>k=='ped'?!!st.ped[P.id]:st[k],fill=r=>r.style.setProperty('--v',(r.value-r.min)/(r.max-r.min));
 const NOTE=u=>`<svg class="nt" viewBox="0 0 ${u==1||u==2?13:20} 26" aria-hidden="true"><ellipse cx="6" cy="21.5" rx="5.4" ry="3.9" transform="rotate(-22 6 21.5)"${u==2?' fill="none" stroke="currentColor" stroke-width="1.9"':''}/><path d="M10 20V2" fill="none" stroke="currentColor" stroke-width="1.7"/>${u==.5?'<path d="M10 2c.6 4.5 7.5 6 5.5 13 .2-4-2.500-5.500-5.500-6z"/>':''}${u==1.5?'<circle cx="16.5" cy="21" r="1.9"/>':''}</svg>`;
 const NN=u=>u==1?'4분음표':u==.5?'8분음표':u==2?'2분음표':'점4분음표';
 function speed(){const n=bpm(),p=Math.round(n/base()*100);$('sp').innerHTML=`${NOTE(P.unit)}<span>= ${n}</span>`;$('sp').setAttribute('aria-label',`템포 ${NN(P.unit)} 1분에 ${n}번. 바꾸기`);
   $('bn').innerHTML=NOTE(P.unit);if(document.activeElement!=$('bp')){$('bp').value=n;$('bp').style.width=String(n).length*.65+'em'}$('bp').setAttribute('aria-label',`템포, ${NN(P.unit)} 1분에 몇 번`);
   $('so').textContent=p+'%';$('sb').textContent=p==100?'':`기준 템포 ${base()}`;$('sr').value=pct();fill($('sr'));$('pre').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v==p))}
 function parts(){$('pt').innerHTML=TG.filter(t=>t[0]!='solo'||P.solo).map(([k,f])=>`<button data-k="${k}" aria-pressed="${!!st[k]}"><i></i>${f()}</button>`).join('');$('roll').className=TG.map(([k],i)=>st[k]?'':'no'+i).join(' ')}
-const rg=([k,l,a,b,u,h])=>`<div class="f"><label for="r-${k}">${l}<output id="o-${k}">${st[k]}${u}</output></label><input id="r-${k}" data-r="${k}" type="range" min="${a}" max="${b}" step="5" value="${st[k]}">${h?`<small>${h}</small>`:''}</div>`;
+const rg=([k,l,a,b,u])=>`<div class="f v"><label for="r-${k}">${l}</label><input id="r-${k}" data-r="${k}" type="range" min="${a}" max="${b}" step="5" value="${st[k]}"><output id="o-${k}">${st[k]}${u}</output></div>`;
 function ui(){parts();speed();loopUI();prog();$('met').setAttribute('aria-pressed',st.met);
-  $('opts').innerHTML=RG.slice(0,2).map(rg).join('')+OPT.map(([k,l,o])=>`<div class="f"><span>${l}</span><div class="sg" role="group" aria-label="${l}">${o.map(([v,t],i)=>`<button data-o="${k}" data-i="${i}" aria-pressed="${val(k)===v}">${t}</button>`).join('')}</div></div>`).join('')+SW.map(([k,l])=>`<button class="sw" role="switch" data-s="${k}" aria-checked="${val(k)}">${l}<i></i></button>`).join('')+rg(RG[2]);$('opts').querySelectorAll('input').forEach(fill)}
+  $('opts').innerHTML='<section>'+RG.slice(0,2).map(rg).join('')+'</section><section>'+OPT.map(([k,l,o])=>`<div class="f"><span>${l}</span><div class="sg" role="group" aria-label="${l}">${o.map(([v,t],i)=>`<button data-o="${k}" data-i="${i}" aria-pressed="${val(k)===v}">${t}</button>`).join('')}</div></div>`).join('')+'</section><section>'+SW.map(([k,l])=>`<button class="sw" role="switch" data-s="${k}" aria-checked="${val(k)}">${l}<i></i></button>`).join('')+'</section><section>'+rg(RG[2])+'</section>';$('opts').querySelectorAll('input').forEach(fill)}
 $('pt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;st[k]=!st[k];b.setAttribute('aria-pressed',st[k]);$('roll').classList.toggle('no'+TG.findIndex(t=>t[0]==k),!st[k]);save();mix()};
 $('met').onclick=()=>{st.met=!st.met;$('met').setAttribute('aria-pressed',st.met);save()};
 $('opts').onclick=e=>{const s=e.target.closest('[data-s]'),b=e.target.closest('[data-o]');
@@ -107,20 +111,20 @@ const nudge=d=>{const n=clamp(bpm()+d,LO,HI);if(n==bpm())return;if(pct()==100)se
 $('pre').innerHTML=[50,70,85,100].map(v=>`<button data-v="${v}">${v}%</button>`).join('');
 $('pre').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v)setSpd(+v)};$('sr').oninput=e=>setSpd(+e.target.value);
 $('bd').onclick=()=>nudge(-1);$('bu').onclick=()=>nudge(1);
-const bp=$('bp'),hint=m=>{$('bh').textContent=m||'숫자를 눌러 바로 입력하세요'};
+const bp=$('bp'),hint=m=>{$('bh').textContent=m||''};
 bp.onfocus=()=>{bp.style.width='';bp.placeholder=bpm();bp.value='';hint()};bp.oninput=()=>{bp.value=bp.value.replace(/\D/g,'').slice(0,3)};
 bp.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();bp.blur()}else if(e.key=='ArrowUp'||e.key=='ArrowDown'){e.preventDefault();bp.value=clamp((+bp.value||bpm())+(e.key=='ArrowUp'?1:-1),LO,HI)}};
 bp.onblur=()=>{const v=+bp.value;if(!v)return speed();const n=clamp(v,LO,HI);setBase(n);speed();hint(n!=v&&`${LO}부터 ${HI}까지 넣을 수 있어 ${n}으로 맞췄습니다`)};
-const lift=()=>{const d=$('spd'),v=window.visualViewport;d.style.translate='';if(!v||!d.open)return;const r=d.getBoundingClientRect(),o=r.bottom+12-(v.offsetTop+v.height);if(o>0)d.style.translate=`0 ${-Math.min(o,Math.max(0,r.top-v.offsetTop-8))}px`};
+const lift=()=>{const d=$('spd'),v=window.visualViewport;d.style.translate='';if(!v||!d.open)return;const r=d.getBoundingClientRect(),o=r.bottom-(v.offsetTop+v.height);if(o>0)d.style.translate=`0 ${-Math.min(o,Math.max(0,r.top-v.offsetTop-8))}px`};
 window.visualViewport?.addEventListener('resize',lift);
 $('play').onclick=play;$('home').onclick=()=>go(loop?loop.s:0);
 const lineStart=()=>{const b=here(),k=anc[mi(b)].v.sys;let i=mi(b);while(i&&anc[i-1].v.sys==k&&anc[i-1].v.i<anc[i].v.i)i--;go(Math.max(loop?loop.s:0,P.ms[i][0]))};$('line').onclick=lineStart;
 $('song').onclick=()=>{if(D){library();$('lib').showModal()}};
-document.querySelectorAll('dialog').forEach(d=>{const f=d.showModal;d.showModal=function(){$('toast').classList.remove('s');f.call(d)}});
-new ResizeObserver(()=>document.body.style.setProperty('--plh',$('pl').offsetHeight+'px')).observe($('pl'));
+document.querySelectorAll('dialog').forEach(d=>{const f=d.showModal;d.showModal=function(){$('toast').classList.remove('s');f.call(d);d.focus({preventScroll:true})}});
+const foot=()=>document.body.style.setProperty('--plh',$('pl').offsetHeight+'px');new ResizeObserver(foot).observe($('pl'));
 // the player can shrink to its one row of buttons
 function slim(){$('pl').classList.toggle('min',st.min);const b=$('fold'),t=st.min?'타임라인과 악기 선택 펼치기':'타임라인과 악기 선택 감추기';b.setAttribute('aria-expanded',!st.min);b.setAttribute('aria-label',t);b.title=t}
-$('fold').onclick=()=>{st.min=!st.min;save();slim();if(P&&!P.wait){$('score').style.paddingBottom=$('pl').offsetHeight+50+'px';roll();draw(true)}};slim();
+$('fold').onclick=()=>{st.min=!st.min;save();slim();foot();if(P&&!P.wait){roll();draw(true)}};slim();
 $('ver').textContent=VERSION;
 const zoom=d=>{const k=zk();st[k]=clamp(st[k]+d,-4,4);save();fit()};$('zi').onclick=()=>zoom(1);$('zo').onclick=()=>zoom(-1);
 $('sp').onclick=()=>{hint();speed();$('spd').showModal();lift()};$('set').onclick=()=>$('dlg').showModal();$('photo').onclick=()=>{if(T)stop();pictures();$('shot').showModal()};
