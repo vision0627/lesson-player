@@ -19,7 +19,7 @@ cello:'<rect width="100" height="100" fill="#9b1c5e"/><path d="M0 100V60C30 44 7
 const art=n=>`<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" style="display:block">${ART[n]}</svg>`;
 let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.style.bottom=Math.max($('pl').offsetHeight,$('ep').offsetHeight)+34+'px';t.classList.add('s');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('s'),5200)};
 // ---------- score ----------
-const pageWidth=()=>clamp(Math.round($('score').clientWidth/(document.body.classList.contains('ed')?.52:.42*1.25**st.z)/50)*50,700,4200);
+const pageWidth=()=>clamp(Math.round($('score').clientWidth/(document.body.classList.contains('ed')?.52:.42*1.25**st.z)/50)*50,document.body.classList.contains('ed')?700:400,4200);
 let layout='',seen={};
 // a score becomes something the player can play
 async function build(meta,doc,unit,from){from??=short(doc)?0:1;SC.parts(doc).forEach(p=>SC.bars(p).forEach((m,i)=>m.setAttribute('number',i+from)));const W=pageWidth(),xml=SC.ser(doc),eng=await EN(xml,W),p={...meta,...SC.timing(doc,eng,unit),xml,eng:{W,svg:eng.svg}};p.num=Object.fromEntries(p.ms.map(m=>[m[1],0]));
@@ -28,7 +28,7 @@ async function build(meta,doc,unit,from){from??=short(doc)?0:1;SC.parts(doc).for
 const short=doc=>{const c=SC.count(doc,0);return SC.ids(doc).length>1&&Math.max(...c.staves.map(x=>x.got))<c.want-.01};
 const number=(p,ids,up)=>{p.num=Object.fromEntries(ids.map((x,i)=>[x,i+(up?0:1)]))};
 function show(p,at=0){if(T)stop();P=p;loop=null;cur=Math.min(at,P.end-.01);layout='';anc=[];return fit()}
-async function fit(){if(!P?.xml||document.body.classList.contains('wait'))return;const p=P,W=pageWidth(),key=W+p.id+(p.rev||'');$('zi').disabled=W<=700;$('zo').disabled=W>=4200;
+async function fit(){if(!P?.xml||document.body.classList.contains('wait'))return;const p=P,W=pageWidth(),key=W+p.id+(p.rev||'');$('zi').disabled=W<=400||st.z>=4;$('zo').disabled=W>=4200||st.z<=-4;
   if(layout!=key){layout=key;if(p.eng.W!=W){const e=await EN(p.xml,W);if(layout!=key||P!=p)return;p.eng={W,svg:e.svg}}
     const d=new DOMParser().parseFromString(p.eng.svg,'image/svg+xml').documentElement;$('score').querySelector(':scope>svg')?.remove();$('score').prepend(document.importNode(d,true))}
   $('score').style.paddingBottom=($('pl').offsetHeight||$('ep').offsetHeight)+50+'px';measure();if(!P.ed)roll()}
@@ -115,6 +115,7 @@ $('play').onclick=play;$('home').onclick=()=>go(loop?loop.s:0);
 const lineStart=()=>{const b=here(),k=anc[mi(b)].v.sys;let i=mi(b);while(i&&anc[i-1].v.sys==k&&anc[i-1].v.i<anc[i].v.i)i--;go(Math.max(loop?loop.s:0,P.ms[i][0]))};$('line').onclick=lineStart;
 $('song').onclick=()=>{if(D){library();$('lib').showModal()}};
 document.querySelectorAll('dialog').forEach(d=>{const f=d.showModal;d.showModal=function(){$('toast').classList.remove('s');f.call(d)}});
+new ResizeObserver(()=>document.body.style.setProperty('--plh',$('pl').offsetHeight+'px')).observe($('pl'));
 const zoom=d=>{st.z=clamp(st.z+d,-4,4);save();fit()};$('zi').onclick=()=>zoom(1);$('zo').onclick=()=>zoom(-1);
 $('sp').onclick=()=>{hint();speed();$('spd').showModal();lift()};$('set').onclick=()=>$('dlg').showModal();$('photo').onclick=()=>{if(T)stop();pictures();$('shot').showModal()};
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target==d||e.target.closest('[data-x]'))d.close()});

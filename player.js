@@ -10,6 +10,17 @@ let D,P,vis=[],anc=[],loop=null,cur=0;          // cur: position in beats while 
 // ---------- sound ----------
 let ctx,G={},buf={},voices=[],loading={};
 function ir(t,lp){const n=ctx.sampleRate*t|0,b=ctx.createBuffer(2,n,ctx.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);let y=0,e=0;for(let i=0;i<n;i++){const k=i/n,a=lp*(1-.7*k);y+=a*((Math.random()*2-1)-y);d[i]=i<.012*ctx.sampleRate?0:y*Math.exp(-6.9*k);e+=d[i]*d[i]}e=Math.sqrt(e);for(let i=0;i<n;i++)d[i]/=e}return b}
+// An iPhone on silent mutes Web Audio unless the page says that it plays music. Older ones have no such setting, but do the same while an <audio> element plays.
+let silent;
+function loud(){
+  try{if(navigator.audioSession){if(navigator.audioSession.type!='playback')navigator.audioSession.type='playback';return}}catch{}
+  if(!/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)||!navigator.maxTouchPoints)return;
+  if(!silent){const n=4000,b=new DataView(new ArrayBuffer(44+n)),w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');b.setUint32(4,36+n,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,8000,true);b.setUint32(28,8000,true);b.setUint16(32,1,true);b.setUint16(34,8,true);w(36,'data');b.setUint32(40,n,true);for(let i=0;i<n;i++)b.setUint8(44+i,128);
+    silent=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));silent.loop=true;silent.setAttribute('playsinline','')}
+  silent.play().catch(()=>{})}
+// Called inside a tap: starts the sound, and builds it again if the phone has shut it down (a call, another app)
+function wake(){loud();if(!ctx||ctx.state=='closed'||wake.stuck){const old=ctx;wake.stuck=false;graph();old?.close?.().catch(()=>{})}
+  ctx.resume().catch(()=>{});const c=ctx;clearTimeout(wake.t);wake.t=setTimeout(()=>{if(c==ctx&&c.state!='running'&&!document.hidden){wake.stuck=true;toast('휴대폰이 소리를 막고 있습니다. 재생을 한 번 더 눌러 주세요.')}},1500)}
 function graph(){
   ctx=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
   const g=(to,v=1)=>{const x=ctx.createGain();x.gain.value=v;if(to)x.connect(to);return x};
@@ -66,9 +77,9 @@ function rebase(){if(!T)return;const s=segAt(ctx.currentTime);if(s.kind=='count'
   hush(false);const n=seg('play',ctx.currentTime,b,loop?loop.e:P.end);T=[n];tick()}
 function stop(at){if(T)cur=at??here();T=null;clearInterval(timer);if(ctx)hush(true);bump=0;prog();speed();draw(true)}
 async function play(){if(T){stop();return}if(waiting)return;
-  if(!ctx)graph();ctx.resume();waiting=true;prog();
+  wake();waiting=true;prog();
   try{await Promise.all(need().map(load))}catch{waiting=false;prog();toast('소리를 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 눌러주세요.');return}
   waiting=false;if(cur>=P.end-.01)cur=0;bump=0;if(loop&&(cur<loop.s-.01||cur>=loop.e-.01))cur=loop.s;begin(cur,true)}
 function go(b){b=clamp(b,0,P.end-.01);if(loop&&(b<loop.s-.01||b>=loop.e-.01))setLoop(null,null,true);if(T)begin(b,false);else{cur=b;draw(true)}}
 // one short sound, to hear a note that was just corrected
-function blip(ms,part){if(!ctx||T||!ready())return;ctx.resume();const t=ctx.currentTime+.01;for(const m of ms)voice(part?'piano8':P.ins,m,t,.35,part?.9:.8,G.p[part],part?0:.02,.09)}
+function blip(ms,part){if(!ctx||T||!ready())return;wake();const t=ctx.currentTime+.01;for(const m of ms)voice(part?'piano8':P.ins,m,t,.35,part?.9:.8,G.p[part],part?0:.02,.09)}
