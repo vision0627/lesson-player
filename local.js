@@ -1,7 +1,7 @@
 // The plain website (no Claude around the page): songs, photos and the conversion all stay on this device.
 // Gives library.js the same two stores it gets from Claude, kept in IndexedDB, and turns photos into scores with reader.js.
 const LOCAL = !window.claude?.use && (() => {
-  const urls = new Map, mem = { rows: new Map, pics: new Map }; let idb = null, heard = [], live = 0;
+  const urls = new Map, mem = { rows: new Map, pics: new Map }; let idb = null, heard = [];
   const req = r => new Promise((y, n) => { r.onsuccess = () => y(r.result); r.onerror = () => n(r.error) });
   const store = (s, m = 'readonly') => idb.transaction(s, m).objectStore(s);
   const put = async (s, k, v) => { if (idb) await req(store(s, 'readwrite').put(v, k)); mem[s].set(k, v) }, cut = async (s, k) => { if (idb) await req(store(s, 'readwrite').delete(k)); mem[s].delete(k) };
@@ -11,25 +11,38 @@ const LOCAL = !window.claude?.use && (() => {
   const db = { doc, collection: c => ({ doc: i => doc(c + '/' + (i || id())), onSnapshot: f => { const g = () => f({ docs: [...mem.rows.keys()].filter(k => k.startsWith(c + '/')).map(snap), metadata: { fromCache: false } }); heard.push(g); g() } }) };
   const as = { upload: async b => { const i = id(); await put('pics', i, await b.arrayBuffer()); urls.set(i, URL.createObjectURL(b)); return { id: i } }, delete: async i => { await cut('pics', i); URL.revokeObjectURL(urls.get(i)); urls.delete(i) } };
   // ---------- conversion, one song at a time ----------
-  let w = null, job = null; const queue = [], look = { id: null, f: 0, step: '' };
+  // Every page and every reading gets a worker of its own, which ends afterwards: otherwise the memory adds up and a phone closes the page.
+  // What was read is kept under parts/<song>, so that a song that was cut off goes on where it stopped.
+  let w = null, job = null, lock = null, had = false; const queue = [], look = { id: null, f: 0, step: '' };
   const show = (step, f) => { look.step = step; look.f = f; LOCAL.onprogress?.(look) };
-  function worker() {
-    if (w) return w; w = new Worker('reader.js' + BUILD, { type: 'module' }); w.onerror = e => end(Error(e.message || 'worker'));
-    w.onmessage = ({ data: { k, v } }) => { if (!job && k != 'error') return; if (k == 'load') show(`변환 프로그램을 받는 중 (처음 한 번, 약 150MB)`, v); else if (k == 'ready') show('사진을 읽을 준비 중', 0); else if (k == 'prog') show(v[1] > 1 ? `${v[0]} / ${v[1]}쪽을 읽는 중` : '악보를 읽는 중', v[2]); else if (k == 'twice') show('틀린 곳이 없는지 한 번 더 읽는 중', v); else if (k == 'done') end(null, v); else if (k == 'error') end(Error(v)) }; return w;
+  const ask = (task, on, give = []) => new Promise((y, n) => {
+    w = new Worker('reader.js' + BUILD, { type: 'module' }); const stop = (f, x) => { w?.terminate(); w = null; setTimeout(() => f(x), 250) };
+    w.onerror = e => stop(n, Error(e.message || 'worker')); w.onmessage = ({ data: { k, v } }) => { if (k == 'done') stop(y, v); else if (k == 'error') stop(n, Error(v)); else on(k, v) }; w.postMessage(task, give);
+  });
+  async function read(j) {
+    const s = mem.rows.get('songs/' + j), n = s.pages.length, key = 'parts/' + j, got = mem.rows.get(key) || { a: [], b: [] }, late = got.a.length == n; let sec = 0;
+    const page = async (r, i) => {
+      if (got[r][i]) return; const b = mem.pics.get(s.pages[i].id)?.slice(0); if (!b) throw Error('photo is gone');
+      const at = (i + (r == 'b' ? n : 0)) / n / 2, step = r == 'b' ? '틀린 곳이 없는지 한 번 더 읽는 중' : n > 1 ? `${i + 1} / ${n}쪽을 읽는 중` : '악보를 읽는 중'; show(step, at);
+      const v = await ask({ photo: b, alt: r == 'b', times: got[r][i - 1]?.times }, (k, v) => show(step, at + (k == 'prog' ? v : 0) / n / 2), [b]);
+      if (!mem.rows.has('songs/' + j)) throw Error('gone'); got[r][i] = { r: v.r, times: v.times }; sec += v.sec; await put('rows', key, got); (LOCAL.log ??= []).push({ r, i, sec: v.sec, heap: v.heap, cores: v.cores });
+    };
+    if (!had) { await ask({}, (k, v) => show('변환 프로그램을 받는 중 (처음 한 번, 약 150MB)', v)); had = true }
+    for (let i = 0; i < n; i++) await page('a', i);
+    if (!late && got.a.some(x => x.r[0]) && sec < 90 * n) for (let i = 0; i < n; i++) await page('b', i); // a slow device, or one that gave up here before, reads once; bars that do not add up are still marked
+    show('악보를 만드는 중', .99); return ask({ readings: [got.a, got.a.map((_, i) => got.b[i] || null)] }, () => { });
   }
-  async function end(e, v) {
-    const j = job; job = null; live = 0; lock?.release?.().catch(() => { }); lock = null; if (e) { console.error(e); w?.terminate(); w = null } if (!j) return;
-    try {
-      if (!mem.rows.has('songs/' + j)) return;
-      if (e) await doc('songs/' + j).update({ status: 'failed', msg: /memory|allocat|abort/i.test(e.message) ? '이 기기의 메모리가 모자라 멈췄습니다. 다른 탭과 앱을 닫고 다시 해 주세요.' : /load|fetch|network/i.test(e.message) ? '변환 프로그램을 받지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.' : '사진에서 악보를 읽지 못했습니다. 밝은 곳에서 위에서 똑바로 다시 찍어 주세요.' });
-      else if (!v.bars) await doc('songs/' + j).update({ status: 'failed', msg: '사진에서 오선을 찾지 못했습니다. 밝은 곳에서 위에서 똑바로, 악보가 화면을 꽉 채우게 다시 찍어 주세요.' });
-      else { await doc('scores/' + j).set({ gz: v.gz, at: Date.now() }); await doc('songs/' + j).update({ status: v.left ? 'check' : 'ready', left: v.left, bars: v.bars, bpm: 80, msg: '' }); if (v.lost.length) toast(`${v.lost.join(', ')}쪽은 읽지 못해 뺐습니다.`) }
-    } catch (x) { console.error(x); toast('악보를 저장하지 못했습니다. 기기의 저장 공간을 확인해 주세요.') } finally { next() }
-  }
-  let lock = null;
   async function next() {
-    if (job || !queue.length) return; const j = queue.shift(), s = mem.rows.get('songs/' + j); if (!s) return next(); job = look.id = j; show('준비하는 중', 0); navigator.wakeLock?.request('screen').then(l => lock = l, () => { });
-    if (s.status != 'waiting') await doc('songs/' + j).update({ status: 'waiting', msg: '' }); const pages = s.pages.map(p => mem.pics.get(p.id)?.slice(0)); if (pages.some(p => !p)) return end(Error('photo is gone')); worker().postMessage({ pages }, pages);
+    if (job || !queue.length) return; const j = queue.shift(), id = 'songs/' + j, s = mem.rows.get(id); if (!s) return next(); job = look.id = j; show('준비하는 중', 0); navigator.wakeLock?.request('screen').then(l => lock = l, () => { });
+    try {
+      if (s.status != 'waiting') await doc(id).update({ status: 'waiting', msg: '' }); let v, e; try { v = await read(j) } catch (x) { e = x; console.error(x) }
+      if (mem.rows.has(id)) {
+        if (e) await doc(id).update({ status: 'failed', msg: /memory|allocat|abort/i.test(e.message) ? '이 기기의 메모리가 모자라 멈췄습니다. 다른 탭과 앱을 닫고 다시 해 주세요.' : /load|fetch|network/i.test(e.message) ? '변환 프로그램을 받지 못했습니다. 인터넷 연결을 확인하고 다시 해 주세요.' : '사진에서 악보를 읽지 못했습니다. 밝은 곳에서 위에서 똑바로 다시 찍어 주세요.' });
+        else if (!v.bars) { await cut('rows', 'parts/' + j); await doc(id).update({ status: 'failed', msg: '사진에서 오선을 찾지 못했습니다. 밝은 곳에서 위에서 똑바로, 악보가 화면을 꽉 채우게 다시 찍어 주세요.' }) }
+        else { await doc('scores/' + j).set({ gz: v.gz, at: Date.now() }); await doc(id).update({ status: v.left ? 'check' : 'ready', left: v.left, bars: v.bars, bpm: 80, msg: '', cuts: 0 }); if (v.lost.length) toast(`${v.lost.join(', ')}쪽은 읽지 못해 뺐습니다.`) }
+      }
+      if (!e || !mem.rows.has(id)) await cut('rows', 'parts/' + j);
+    } catch (x) { console.error(x); toast('악보를 저장하지 못했습니다. 기기의 저장 공간을 확인해 주세요.') } finally { lock?.release?.().catch(() => { }); lock = null; job = null; next() }
   }
   return {
     db, as, look, url: i => urls.get(i) || '', busy: i => job == i || queue.includes(i), convert: i => { if (job != i && !queue.includes(i)) queue.push(i); next() },
@@ -37,7 +50,8 @@ const LOCAL = !window.claude?.use && (() => {
       try { const r = indexedDB.open('lesson', 1); r.onupgradeneeded = () => { r.result.createObjectStore('rows'); r.result.createObjectStore('pics') }; idb = await req(r); navigator.storage?.persist?.().catch(() => { });
         for (const s of ['rows', 'pics']) { const [k, v] = await Promise.all([req(store(s).getAllKeys()), req(store(s).getAll())]); k.forEach((x, i) => mem[s].set(x, v[i])) } mem.pics.forEach((b, i) => urls.set(i, URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })))) }
       catch (e) { console.warn('kept until the page closes', e); idb = null }
-      for (const [k, s] of mem.rows) if (k.startsWith('songs/') && s.status == 'waiting') queue.push(k.slice(6)); next();
+      // Cut off while converting, perhaps by the phone itself: never start again on its own, or the page would be closed each time it is opened
+      for (const [k, s] of [...mem.rows]) if (k.startsWith('songs/') && s.status == 'waiting') { const cuts = (s.cuts || 0) + 1, n = mem.rows.get('parts/' + k.slice(6))?.a.length; await doc(k).update({ status: 'failed', cuts, msg: cuts > 1 ? '또 중간에 멈췄습니다. 이 기기의 메모리가 모자란 것 같습니다. 다른 앱과 탭을 닫고 다시 하거나, 컴퓨터나 아이패드에서 이 주소를 열어 사진을 넣어 주세요.' : `변환하는 중에 화면이 닫혔습니다. 다른 앱과 탭을 닫고 아래 단추를 눌러 주세요.${n ? ` 읽어 둔 ${n}쪽은 건너뜁니다.` : ''}` }) }
     },
   };
 })();

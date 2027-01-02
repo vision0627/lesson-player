@@ -22,10 +22,10 @@ def second(im):
     import cv2, numpy as np
     h, w = im.shape[:2]; M = cv2.getRotationMatrix2D((w / 2, h / 2), SECOND[0], SECOND[1])
     o = cv2.warpAffine(im, M, (w, h), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
-    return np.clip(255 * (o / 255.) ** SECOND[2], 0, 255).astype(np.uint8), M
+    return cv2.LUT(o, np.clip(255 * (np.arange(256) / 255.) ** SECOND[2], 0, 255).astype(np.uint8)), M
 
 
-def read_chain(args):
+def read_chain(args, times=None, both=False):
     """homr on all pages in turn; each page continues in the time signature of the one before"""
     files, alt, tmp = args
     sys.stdout = open(os.devnull, 'w')
@@ -34,18 +34,18 @@ def read_chain(args):
     from homr import main as H
     H.download_weights(False, False, False); H.ort.set_default_logger_severity(3)
     cfg = H.ProcessingConfig(False, False, False, False, -1, False, False, False, False)
-    out, times = [], None
+    out = []
     for k, f in enumerate(files):
         im = cv2.imread(f); M = None; h, w = im.shape[:2]
         if alt: im, M = second(im)
-        t = os.path.join(tmp, f'{"b" if alt else "a"}{k}.png'); cv2.imwrite(t, im)
+        t = os.path.join(tmp, f'{"b" if alt else "a"}{k}.png'); cv2.imwrite(t, im); del im
         try:
             x = H.process_image(t, cfg, H.XmlGeneratorArguments(), times); s = open(x).read()
             times = H.last_time_signatures(ET.fromstring(s))
         except Exception as e:
             print(f'page {k+1} reading {"B" if alt else "A"}: {type(e).__name__} {e}', file=sys.stderr); s = None
         out.append((s, None if M is None else cv2.invertAffineTransform(M).tolist(), w, h))
-    return out
+    return (out, times) if both else out
 
 
 def kids(m, tag): return [c for c in m if c.tag == tag]

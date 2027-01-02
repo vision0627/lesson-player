@@ -3,7 +3,7 @@ const KEEP = 'reader-1';
 addEventListener('install', () => skipWaiting());
 addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k != KEEP) await caches.delete(k); await clients.claim() })()));
 addEventListener('fetch', e => {
-  const q = e.request, u = new URL(q.url); if (q.method != 'GET' || u.origin != location.origin) return;
+  const q = e.request, u = new URL(q.url); if (q.method != 'GET' || u.origin != location.origin || u.search == '?get') return; // ?get: reader.js puts that file away itself
   e.respondWith((async () => {
     const big = u.pathname.includes('/omr/'); let r = big && await (await caches.open(KEEP)).match(u.pathname);
     if (!r) { r = await fetch(q.url, { cache: big ? 'default' : 'no-cache', credentials: 'same-origin' }); // small files: always ask for the newest

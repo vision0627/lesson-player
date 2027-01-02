@@ -43,8 +43,8 @@ $('fix').onclick = () => edit(P.ms[mi(here())][1]); $('chk').onclick = () => edi
 const ask = s => FAM ? `「${s.title}」 악보 사진 넣었어요. 변환해 주세요.` : `「${s.title}」 변환해줘`;
 function waiting4(s) { // not converted yet: the photos, and what to do next
   P = { ...s, mine: true, wait: true }; anc = []; vis = []; loop = null; layout = ''; document.body.classList.add('wait'); $('fix').hidden = true;
-  $('wt').textContent = s.status == 'failed' ? '이 사진은 악보로 바꾸지 못했습니다' : '아직 악보로 바꾸기 전입니다'; $('wd').textContent = s.status == 'failed' ? s.msg || '밝은 곳에서 다시 찍어 추가해 주세요.' : FAM ? '아래 말을 복사해 카카오톡으로 선생님께 보내 주세요. 선생님이 변환하면 이 화면이 저절로 악보로 바뀝니다.' : 'Claude 대화창에 아래 말을 붙여 넣으면 바꿔 드립니다. 끝나면 이 화면이 저절로 악보로 바뀝니다.';
-  if (LOCAL) progress(s); $('wagain').hidden = !(LOCAL && s.status == 'failed'); $('wbar').hidden = !(LOCAL && s.status != 'failed'); $('wa').hidden = !!LOCAL || s.status == 'failed'; $('wq').textContent = ask(s); $('wp').innerHTML = (s.pages || []).map((p, i) => `<img src="${pic(p.id)}" alt="${i + 1}쪽" width="${+p.w || 1}" height="${+p.h || 1}" loading="lazy">`).join(''); $('main').scrollTop = 0;
+  $('wt').textContent = s.status == 'failed' ? s.cuts ? '변환이 중간에 멈췄습니다' : '이 사진은 악보로 바꾸지 못했습니다' : '아직 악보로 바꾸기 전입니다'; $('wd').textContent = s.status == 'failed' ? s.msg || '밝은 곳에서 다시 찍어 추가해 주세요.' : FAM ? '아래 말을 복사해 카카오톡으로 선생님께 보내 주세요. 선생님이 변환하면 이 화면이 저절로 악보로 바뀝니다.' : 'Claude 대화창에 아래 말을 붙여 넣으면 바꿔 드립니다. 끝나면 이 화면이 저절로 악보로 바뀝니다.';
+  if (LOCAL) progress(s); $('wagain').hidden = !(LOCAL && s.status == 'failed'); $('wbar').hidden = !(LOCAL && s.status != 'failed'); $('wa').hidden = !!LOCAL || s.status == 'failed'; $('wq').textContent = ask(s); $('wp').innerHTML = (s.pages || []).slice(0, LOCAL ? 1 : 99).map((p, i) => `<img src="${pic(p.id)}" alt="${i + 1}쪽" width="${+p.w || 1}" height="${+p.h || 1}" loading="lazy">`).join(''); $('main').scrollTop = 0;
 }
 function progress(s) { if (s.status == 'failed') return; const k = LOCAL.look, on = k.id == s.id; $('wt').textContent = '악보로 바꾸고 있습니다'; $('wd').textContent = (on ? k.step : '앞 곡이 끝나면 시작합니다') + '. 한 쪽에 1~3분쯤 걸립니다. 이 화면을 켜 두세요.'; $('wb').style.width = (on ? k.f * 100 : 0) + '%' }
 if (LOCAL) LOCAL.onprogress = () => { if (P?.wait && MY.has(P.id)) progress(MY.get(P.id)) };
@@ -77,7 +77,8 @@ async function shrink(file) { // at most 2800 px on the long side, upright, with
   const hd = new Uint32Array(256), hl = new Uint32Array(256); let m = 0; for (let y = 0; y < s.height; y++) for (let x = 1; x < s.width - 1; x++) { const i = y * s.width + x; hd[Math.abs(L[i + 1] - L[i - 1])]++; hl[L[i]]++; m++ }
   const pc = (h, p) => { let k = 0, i = 0; while (i < 255 && (k += h[i]) < m * p) i++; return i }, sharp = pc(hd, .995) / Math.max(1, pc(hl, .9) - pc(hl, .01));
   const blob = await new Promise((y, x) => c.toBlob(b => b ? y(b) : x(Error('blob')), 'image/jpeg', .88));
-  return { blob, w: c.width, h: c.height, url: URL.createObjectURL(blob), sharp, warn: Math.max(w0, h0) < 1500 ? '사진이 작아 잘못 읽힐 수 있습니다' : sharp < .3 ? '흐려 보입니다. 다시 찍는 편이 좋습니다' : w0 > h0 * 1.15 ? '옆으로 누웠다면 바로 세워 다시 찍어 주세요' : '' };
+  const w = c.width, h = c.height; for (const x of [c, s]) x.width = x.height = 0; im.src = ''; // a phone counts every canvas
+  return { blob, w, h, url: URL.createObjectURL(blob), sharp, warn: Math.max(w0, h0) < 1500 ? '사진이 작아 잘못 읽힐 수 있습니다' : sharp < .3 ? '흐려 보입니다. 다시 찍는 편이 좋습니다' : w0 > h0 * 1.15 ? '옆으로 누웠다면 바로 세워 다시 찍어 주세요' : '' };
 }
 $('aform').onsubmit = async e => {
   e.preventDefault(); const f = F, t = $('at').value.trim(), by = $('ab').value.trim(), say = m => $('am').textContent = m; if (f.busy) return;
